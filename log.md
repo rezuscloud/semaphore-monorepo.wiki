@@ -70,3 +70,9 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
   in the CI build job via `task test` (was dormant upstream; Socket.spec
   fixed to current API, never-compiling YesNoDialog example dropped).
 - CI proof: 11/11 green, "31 passing" (frontend) inside the Run tests step.
+
+## [2026-10-04] ci | live test now against OpenBao 2.7 (PR #20, issue #19)
+
+- integrate-openbao service image bumped 2.3 → 2.7 (2.7.1, 2026-10-01).
+  Full live suite passed first run against 2.7; 2.6/2.7 changed nothing
+  on our client surface (KV v2, sys/health, lookup-self, approle).

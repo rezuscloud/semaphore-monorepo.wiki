@@ -63,7 +63,7 @@ in the storage form (`params.role_id`, credential = secret_id; PR #16).
 Tests (all in CI): `internal/services/server/secret_storage_test.go`
 (httptest KV v2 fake + real sqlite store — client, serializer, sync, GC,
 field addressing), `secret_storage_openbao_integration_test.go`
-(`-tags integration_openbao`, live OpenBao 2.3 in the `integrate-openbao`
+(`-tags integration_openbao`, live OpenBao 2.7 in the `integrate-openbao`
 job), service wiring tests (`services/server/secret_storage_svc_test.go`
 — validation, env-sourced credentials, ambient-auth cleanup), controller
 tests (`api/projects/secret_storages_test.go`), and the AppRole UI label
