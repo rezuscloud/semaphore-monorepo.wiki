@@ -60,11 +60,15 @@ in the storage form (`params.role_id`, credential = secret_id; PR #16).
 | Sync + storage helpers | `internal/services/server/secret_storage_svc.go` |
 | Create/update validation | `services/server/secret_storage_svc.go` |
 
-Tests: `internal/services/server/secret_storage_test.go` (httptest KV v2
-fake + real sqlite store) and `secret_storage_openbao_integration_test.go`
-(`-tags integration_openbao`, env `OPENBAO_ADDR`/`OPENBAO_TOKEN`) — run
-in CI by the `integrate-openbao` job (OpenBao 2.3 dev container, see
-[[CI-pipeline]]).
+Tests (all in CI): `internal/services/server/secret_storage_test.go`
+(httptest KV v2 fake + real sqlite store — client, serializer, sync, GC,
+field addressing), `secret_storage_openbao_integration_test.go`
+(`-tags integration_openbao`, live OpenBao 2.3 in the `integrate-openbao`
+job), service wiring tests (`services/server/secret_storage_svc_test.go`
+— validation, env-sourced credentials, ambient-auth cleanup), controller
+tests (`api/projects/secret_storages_test.go`), and the AppRole UI label
+spec (`web/tests/unit/components/secretStorageForm.spec.js`, part of the
+jest suite activated in CI — see [[CI-pipeline]]).
 
 ## Not in scope
 

@@ -61,3 +61,12 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
 - SecretStorageForm: optional Role ID for vault/openbao; when set the
   credential relabels to AppRole Secret ID (backend from PR #14). 11/11
   CI green. Milestone 7 follow-up closed.
+
+## [2026-10-04] test | full coverage for the secret-storage feature (PR #18, issue #17)
+
+- Mandate: every layer tested, patterns consistent, running in CI.
+- New: service create/update validation wiring (8 tests), controller
+  contract (7 tests), AppRole UI label spec; frontend jest suite activated
+  in the CI build job via `task test` (was dormant upstream; Socket.spec
+  fixed to current API, never-compiling YesNoDialog example dropped).
+- CI proof: 11/11 green, "31 passing" (frontend) inside the Run tests step.

@@ -37,6 +37,8 @@ build ──► image ──────────► (release-proof: server D
   lint errors fail it), a nondeterminism check (`git diff --exit-code`
   excluding lockfiles and `go.mod`/`go.sum`), `task test` (`go test ./...`),
   and the dredd hook build (artifacts: `semaphore`, `dredd-hooks`).
+  `task test` also runs the frontend jest suite (`test:fe`, activated in
+  PR #18 — it was dormant upstream) in the same step.
 - **image** — buildx build of `deployment/docker/server/Dockerfile`, push
   disabled: proves the release Dockerfile on every PR. It earned its keep on
   the first run — it caught a dropped `ARG TARGETARCH` (PR #7 residue) that
