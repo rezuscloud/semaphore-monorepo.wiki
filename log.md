@@ -76,3 +76,16 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
 - integrate-openbao service image bumped 2.3 → 2.7 (2.7.1, 2026-10-01).
   Full live suite passed first run against 2.7; 2.6/2.7 changed nothing
   on our client surface (KV v2, sys/health, lookup-self, approle).
+
+## [2026-10-04] release | upstream release machinery replicated; v2.19.14-rezus.1 cut (PR #22, issue #21)
+
+- release.yml now mirrors upstream community_release.yml: GoReleaser job
+  (full platform matrix, deb/rpm, checksums, GitHub Release — auto-published)
+  + images job (server AND runner on ghcr). Deviations documented in-file:
+  ghcr, amd64-only images, no variant images, no GPG signing (no key yet).
+- First tag ever: v2.19.14-rezus.1 — both jobs green; GitHub release live
+  with 23 assets (incl. deb/rpm per arch); ghcr semaphore +
+  semaphore-runner both tagged 2.19.14-rezus.1 + latest. This release
+  carries Phase 0 + OpenBao/Vault secret storage + AppRole UI.
+- k8s-config fork def updated (MR !287): dockerfiles server+runner,
+  binaries documented.
