@@ -25,7 +25,10 @@ build ──► image ──────────► (release-proof: server D
      ├─► migrate-mysql ──► integrate-mysql
      ├─► migrate-mariadb ─► integrate-mariadb
      ├─► migrate-postgres ► integrate-postgres
-     └─► migrate-sqlite ──► integrate-sqlite
+     ├─► migrate-sqlite ──► integrate-sqlite
+     └─► (after build, parallel) integrate-openbao — live KV v2 test
+         vs a disposable openbao service; integrate-authentik — live SSO
+         test vs the real auth.rezus.cloud (fe build + secrets-wired)
 ```
 
 - **build** — runs the [[CI-pipeline|naming guard]] first (fail-fast), then:

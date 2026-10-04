@@ -28,6 +28,7 @@ second. Maintained on every write; the activity record lives in [[log]].
 ## Reference
 
 - [[CI-pipeline]]
+- [[SSO-OIDC]] — single sign-on against OIDC (Authentik at auth.rezus.cloud): config, authorization-code flow, provisioning rules, the headless flow-executor recipe, test coverage (incl. the live CI job).
 - [[Secret-storages]] — the two workflows: CI on self-hosted ARC runners (build,
   4×DB migrations, dredd API integration, naming guard) and the tag-triggered
   release to `ghcr.io/rezuscloud/semaphore`; plus the local-mirror rule.
