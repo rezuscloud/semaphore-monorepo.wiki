@@ -31,3 +31,16 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
 - Placement note: single-repo implementation detail lives here (layer 1). The
   org llm-wiki keeps only the cross-repo distribution summary (fork-maintenance
   trigger chain, webhook, image) and links here.
+
+## [2026-10-04] phase | CI lint tier + release-path proof (and the cluster incident)
+
+- Issue #11 / PR #12: gofmt gate + go vet (post-build; api embeds public/*),
+  new image job proving the release Dockerfile per PR. The image job caught a
+  real regression on its first run: PR #7 had dropped ARG TARGETARCH from the
+  server Dockerfile (tool downloads 404). Fixed in the same PR.
+- golangci-lint deliberately not adopted (upstream ships no config); eslint
+  already gates the frontend build.
+- Incident: all org amd64 ARC runners rejected at admission (minDomains=1 with
+  ScheduleAnyway — invalid per K8s API) from k8s-iac !? ba4854a; queued CI
+  ~12h. Hotfixed in k8s-iac MR !29 (minDomains=null for amd64), applied, CI
+  unblocked. Wiki untouched — cluster infra is not this repo's scope.

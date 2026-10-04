@@ -21,18 +21,26 @@ pods on the rezus.cloud cluster, dind container mode, labels
 **Job graph:**
 
 ```text
-build ──► migrate-mysql ──► integrate-mysql
+build ──► image ──────────► (release-proof: server Dockerfile builds)
+     ├─► migrate-mysql ──► integrate-mysql
      ├─► migrate-mariadb ─► integrate-mariadb
      ├─► migrate-postgres ► integrate-postgres
      └─► migrate-sqlite ──► integrate-sqlite
 ```
 
 - **build** — runs the [[CI-pipeline|naming guard]] first (fail-fast), then:
-  Go 1.26.4 + Node 24 setup, `task deps` (`go mod vendor` + `npm install`),
-  `task build` (frontend → `api/public`, backend → `bin/semaphore`), a
-  nondeterminism check (`git diff --exit-code` excluding lockfiles and
-  `go.mod`/`go.sum`), `task test` (`go test ./...`), and the dredd hook build
-  (artifacts: `semaphore`, `dredd-hooks`).
+  Go 1.26.4 setup + **lint tier** (strict `gofmt -l` gate; `go vet ./...` and
+  the dredd hooks package run *after* the build step because `api` embeds
+  `public/*`, which only exists once the frontend is built), Node 24 +
+  `task deps` (`go mod vendor` + `npm install`), `task build` (frontend →
+  `api/public`, backend → `bin/semaphore`; eslint gates the frontend build —
+  lint errors fail it), a nondeterminism check (`git diff --exit-code`
+  excluding lockfiles and `go.mod`/`go.sum`), `task test` (`go test ./...`),
+  and the dredd hook build (artifacts: `semaphore`, `dredd-hooks`).
+- **image** — buildx build of `deployment/docker/server/Dockerfile`, push
+  disabled: proves the release Dockerfile on every PR. It earned its keep on
+  the first run — it caught a dropped `ARG TARGETARCH` (PR #7 residue) that
+  made the OpenTofu download 404. The push itself stays in `release.yml`.
 - **migrate-*** — downloads the `semaphore` artifact and runs
   `semaphore migrate` against a service container per dialect
   (mysql 8.4 / mariadb 10.11 / postgres 12.22 / sqlite).
@@ -69,10 +77,11 @@ credentials — and pushes `ghcr.io/rezuscloud/semaphore:<version>` + `:latest`
 
 ## Local mirror before every push
 
-The fast tier is a local mirror: frontend build (`npm run build` in `web/` —
-required before `go test` because `api` embeds `public/*`), `go build ./...`,
-`go vet ./...`, `go test ./...`, and `go build` for `.dredd/hooks` (a dot-dir,
-invisible to `./...`). CI re-runs all of it on a clean runner.
+The fast tier is a local mirror: `gofmt -l` clean, `go vet ./...` + the hooks
+package, frontend build (`npm run build` in `web/` — required before `go test`
+because `api` embeds `public/*`), `go build ./...`, `go test ./...`, and the
+hooks build (a dot-dir, invisible to `./...`). CI re-runs all of it on a clean
+runner.
 
 ## See Also
 
