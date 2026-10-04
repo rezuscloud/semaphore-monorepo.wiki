@@ -47,9 +47,8 @@ document; used by env-scoped sync).
 (default `_`): a document at `Path/a/b` becomes prefix + `a<sep>b`;
 env vars additionally get `_field` appended.
 
-**Auth** — token (any secret-source), or AppRole via `params.role_id`
-with the credential as secret_id (API-only today; the shipped UI form
-exposes token auth).
+**Auth** — token (any secret-source), or AppRole via the Role ID field
+in the storage form (`params.role_id`, credential = secret_id; PR #16).
 
 ## Code map
 

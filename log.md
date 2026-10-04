@@ -55,3 +55,9 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
 - CI: new `integrate-openbao` job (OpenBao 2.3 dev container); 11/11 green,
   integration test ran live and passed first try.
 - Details: [[Secret-storages]].
+
+## [2026-10-04] feature | AppRole role_id UI field (PR #16, issue #15)
+
+- SecretStorageForm: optional Role ID for vault/openbao; when set the
+  credential relabels to AppRole Secret ID (backend from PR #14). 11/11
+  CI green. Milestone 7 follow-up closed.
