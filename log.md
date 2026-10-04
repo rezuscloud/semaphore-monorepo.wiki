@@ -89,3 +89,17 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
   carries Phase 0 + OpenBao/Vault secret storage + AppRole UI.
 - k8s-config fork def updated (MR !287): dockerfiles server+runner,
   binaries documented.
+
+## [2026-10-04] feature | SSO via OIDC proven against Authentik (PR #24, issue #23; milestone 6 closed)
+
+- Upstream 2.19 ships the whole OIDC machinery; the work was proving +
+  hardening: 6 unit tests over a fake OIDC IdP (RSA-signed tokens) and a
+  live TestAuthentikEndToEnd against auth.rezus.cloud (headless
+  authorization-code flow via the Authentik flow-executor API).
+- New CI job integrate-authentik (12th), secrets-wired; verified PASS in
+  CI logs (11.60s). Frontend build step required (api embeds public/*).
+- Hard-won interop findings documented in SSO-OIDC.md: Authentik API
+  provider creation pitfalls (grant_types / property_mappings /
+  signing_key), flow-plan binding to the raw query string, Django CSRF
+  Referer requirement, browser-mode continuation seal.
+- Milestone 6 closed (1/1 issues).
