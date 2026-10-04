@@ -44,3 +44,14 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
   ScheduleAnyway — invalid per K8s API) from k8s-iac !? ba4854a; queued CI
   ~12h. Hotfixed in k8s-iac MR !29 (minDomains=null for amd64), applied, CI
   unblocked. Wiki untouched — cluster infra is not this repo's scope.
+
+## [2026-10-04] feature | OpenBao/Vault KV v2 secret storage (PR #14, issue #13)
+
+- Milestone 7 delivered in one PR: SecretStorageClient SPI, KV v2 client
+  (token + AppRole, namespace, health), real vault serializer (reference-only
+  keys, `value`-field payload contract, `path#field` addressing), real
+  SyncSecrets (storage-level + env-scoped, GC), storage list endpoint
+  un-deadened, create/update test-connection.
+- CI: new `integrate-openbao` job (OpenBao 2.3 dev container); 11/11 green,
+  integration test ran live and passed first try.
+- Details: [[Secret-storages]].

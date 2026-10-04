@@ -27,7 +27,8 @@ second. Maintained on every write; the activity record lives in [[log]].
 
 ## Reference
 
-- [[CI-pipeline]] — the two workflows: CI on self-hosted ARC runners (build,
+- [[CI-pipeline]]
+- [[Secret-storages]] — the two workflows: CI on self-hosted ARC runners (build,
   4×DB migrations, dredd API integration, naming guard) and the tag-triggered
   release to `ghcr.io/rezuscloud/semaphore`; plus the local-mirror rule.
 
