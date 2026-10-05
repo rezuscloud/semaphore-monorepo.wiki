@@ -99,6 +99,7 @@ password}` → browser-follow the final `to` → session is authenticated →
 | Unit tests (fake OIDC IdP: discovery/authorize/token/JWKS, RSA-signed ID tokens) | `api/login_oidc_test.go` |
 | Live Authentik test (idempotent API setup + full headless flow) | `api/login_authentik_integration_test.go` |
 | CI job (12th, secrets-wired) | `integrate-authentik` in `.github/workflows/dev.yml` |
+| Role mapping engine | `api/login_oidc_roles.go` (+ `util/RoleMapping.go`, hook in `api/login.go`) |
 
 ### Unit coverage (`api/login_oidc_test.go`)
 
@@ -117,9 +118,72 @@ application (`semaphore-itest`) via the admin API token, boots the real
 router + sqlite store on `127.0.0.1:4000`, completes the full flow
 twice (same user id), and asserts state-tampering is rejected.
 
+## Role mapping from IdP groups (milestone 15)
+
+Fork feature (PR #26, issue #25): maps group claims on the verified ID
+token to Semaphore privileges, reconciled at **every** login.
+
+```json
+"oidc_providers": {
+  "authentik": {
+    "...": "...",
+    "groups_claim": "groups",
+    "role_mapping": {
+      "admin": ["semaphore-admins"],
+      "project_roles": [
+        {"project": "infra", "role": "guest", "groups": ["infra-viewers"]}
+      ]
+    }
+  }
+}
+```
+
+- **Inert when unset** — no `groups_claim`/`role_mapping` = upstream
+  behavior byte-for-byte.
+- **Admin**: list present → the provider is authoritative for the flag
+  (promotes *and* demotes). Nil list → untouched.
+- **Project roles**: any role slug — built-in (`owner|manager|task_runner|
+  guest`) or custom (`role` table, project-scoped or global). Rules
+  reference projects **by name**; missing project/role = skip + warn.
+- **Precedence** when several rules for one project match: strongest
+  permission set → built-in over custom → rule order. **Fallback** =
+  default deny (no matching group → no grant).
+- **Provenance** (`project__user.external`, migration v2.19.101): only
+  memberships the mapper created are updated/revoked at later logins.
+  Manual memberships always win — a manual `owner` row is never
+  downgraded to a mapped `guest`, and manual rows are never revoked.
+- **Safety**: the userinfo path (no ID token) **skips** the mapping —
+  unknown groups must never demote. Engine is IdP-agnostic (`[]string`
+  groups in) so the LDAP milestone can reuse it.
+- **Audit**: an `EventUser` event per transition (promote/demote,
+  grant/role-change/revoke, each with the group list) + one reconcile
+  log line per login.
+
+### Authentik: emitting a groups claim
+
+Authentik ships **no managed groups-claim mapping** — create a custom
+scope mapping (name `semaphore-itest-groups` in the live test) with
+expression `return {"groups": [group.name for group in user.groups]}`
+(`user.ak_groups` is deprecated — deprecation warnings, future removal),
+attach it to the provider, and add its `scope_name` (`groups`) to the
+provider's requested scopes. The test creates all of this idempotently
+via the API.
+
+### Tests
+
+- Engine (`api/login_oidc_roles_test.go`): claim shapes, inert-when-
+  unconfigured, promote/demote, admin-untouched-when-nil, grant/change/
+  revoke, manual-row protection, precedence (custom vs built-in),
+  unknown project/role, audit events.
+- Flow (`api/login_oidc_test.go::TestOidcRoleMappingFlowGrantsAtLogin`):
+  groups claim through the real login handlers (mutation-probed).
+- Live (`TestAuthentikEndToEnd` phases 4–5): group membership → admin +
+  mapped project role at login; group removed → demote + revoke at next
+  login. One observed authentik-side transient (ID token briefly missing
+  the groups claim right after a provider property_mappings PATCH) —
+  healed on retry; watch for recurrence.
+
 ## Not in scope
 
-- **Role/group mapping from IdP claims** — milestone 15 ("Role mapping
-  from IdP groups"). The claim surface is already there.
 - Multiple simultaneous providers — the config shape supports it
   (`oidc_providers` is a map); only single-provider is live-tested.

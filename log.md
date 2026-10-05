@@ -103,3 +103,19 @@ so `grep "^## \[" log.md | tail` gives the recent timeline.
   signing_key), flow-plan binding to the raw query string, Django CSRF
   Referer requirement, browser-mode continuation seal.
 - Milestone 6 closed (1/1 issues).
+
+## [2026-10-05] feature | Role mapping from IdP groups (PR #26, issue #25; milestone 15 closed)
+
+- The fork's first real feature patch: group claims on the verified ID
+  token map to Semaphore privileges (global admin + project roles, any
+  slug) and are reconciled at every login — provenance via the new
+  project__user.external column; manual memberships always win;
+  userinfo path skips rather than demotes; EventUser audit per transition.
+- Engine IdP-agnostic by design (LDAP milestone can reuse); migration
+  v2.19.101; dialect-aware upsert (MySQL ON DUPLICATE KEY vs ON CONFLICT).
+- Tests: 9 engine unit tests, mutation-probed flow test, live Authentik
+  grant+revoke phases (group added → admin+guest; removed → demote+revoke)
+  — CI 12/12 green. One authentik-side transient observed (groups claim
+  briefly missing after a property_mappings PATCH) — healed on rerun.
+- Authentik note: no managed groups mapping — custom scope mapping with
+  `user.groups` expression (ak_groups deprecated) + scope in the request.

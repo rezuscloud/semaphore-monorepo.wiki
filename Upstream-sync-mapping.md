@@ -84,3 +84,24 @@ gets flagged back to the fork-maintenance def rather than absorbed silently.
 - [[Source-tree-layout]] — the target paths and import conventions
 - [[CI-pipeline]] — the gate every sync passes
 - [[Phase-0]] — the change that created this mapping
+
+## Fork divergence: OIDC role mapping (v2.19.101)
+
+Upstream has **no** IdP group → role mapping. The fork adds it as a
+minimal-churn feature patch (issue #25, PR #26):
+
+| File | Change | Re-sync risk |
+|---|---|---|
+| `util/RoleMapping.go` | new file (config types) | none |
+| `util/OdbcProvider.go` | +2 additive fields | trivial (struct literal) |
+| `api/login_oidc_roles.go` | new file (engine) | none |
+| `api/login.go` | `claimResult.groups/groupsKnown`, groups extraction in `parseClaims`, ~6-line hook in `oidcRedirect` | small hunks; merge by hand |
+| `db/ProjectUser.go` | `External bool` field | trivial |
+| `db/sql/project_user_roles.go` | new file (SqlDb methods, dialect-aware upsert) | none |
+| `db/Store.go` | 3 interface methods | small |
+| `db/Migration.go` | register `2.19.101` | one line |
+| `db/sql/migrations/v2.19.101.sql` | `project__user.external` column | none |
+
+Semantics live in `SSO-OIDC.md`; engine tests in
+`api/login_oidc_roles_test.go` + live phases in
+`api/login_authentik_integration_test.go`.
